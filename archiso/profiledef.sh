@@ -24,4 +24,5 @@ file_permissions=(
   ["/etc/skel/.config/hypr/scripts/wallpaper.sh"]="0:0:755"
   ["/etc/skel/.config/hypr/scripts/keybinds.sh"]="0:0:755"
   ["/usr/local/bin/aurora-theme"]="0:0:755"
+  ["/usr/local/bin/aurora-power"]="0:0:755"
 )

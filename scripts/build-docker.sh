@@ -39,6 +39,13 @@ fi
 VOLUME="$PWD:/profile"
 [[ "$ENGINE" == "podman" ]] && VOLUME="$PWD:/profile:z"
 
+if ! "${PREFIX[@]}" "$ENGINE" info >/dev/null 2>&1; then
+    echo "✗ $ENGINE no responde." >&2
+    echo "  Kali/Debian: sudo systemctl enable --now docker" >&2
+    echo "  Y añade tu usuario al grupo: sudo usermod -aG docker \$USER" >&2
+    exit 1
+fi
+
 echo "▸ Motor: $ENGINE · Imagen: $IMAGE · Perfil: archiso/"
 echo "▸ Esto descarga paquetes y tarda entre 20 y 60 minutos…"
 echo
