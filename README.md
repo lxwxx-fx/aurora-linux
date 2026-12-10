@@ -1,6 +1,6 @@
 # Aurora Linux
 
-[![CI](https://github.com/TU-USUARIO/aurora-linux/actions/workflows/ci.yml/badge.svg)](https://github.com/TU-USUARIO/aurora-linux/actions/workflows/ci.yml)
+[![CI](https://github.com/lxwxx-fx/aurora-linux/actions/workflows/ci.yml/badge.svg)](https://github.com/lxwxx-fx/aurora-linux/actions/workflows/ci.yml)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-7DF9FF.svg)](LICENSE)
 ![Versión](https://img.shields.io/badge/versi%C3%B3n-2026.1%20Borealis-B388FF.svg)
 
