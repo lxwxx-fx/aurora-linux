@@ -44,7 +44,8 @@ cp install.sh "$STAGE/"
 cp archiso/packages.x86_64 "$STAGE/"
 cp -a archiso/airootfs/etc/skel "$STAGE/skel"
 cp -a archiso/airootfs/usr/share/backgrounds/aurora/. "$STAGE/backgrounds/"
-cp -a archiso/airootfs/usr/share/aurora/. "$STAGE/share/"
+tar -C archiso/airootfs/usr/share/aurora --exclude='./install' -cf - . \
+    | tar -C "$STAGE/share" -xf -
 cp archiso/airootfs/usr/local/bin/aurora-theme "$STAGE/bin/"
 cp archiso/airootfs/usr/local/bin/aurora-power "$STAGE/bin/"
 cp -a archiso/airootfs/usr/share/plymouth/themes/aurora "$STAGE/plymouth"
