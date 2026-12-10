@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # ------------------------------------------------------------------
-# Aurora Linux — fondo de pantalla animado con swww
+# Aurora Linux — fondo de pantalla animado.
 #
 #   wallpaper.sh            cambia a un fondo aleatorio
 #   wallpaper.sh --init     restaura el último fondo (o uno al azar)
 #   wallpaper.sh --set RUTA fija un fondo concreto
+#
+# Funciona con swww y con su reemplazo oficial awww (mismo CLI,
+# binario renombrado). Se detecta cuál está instalado.
 # ------------------------------------------------------------------
 set -euo pipefail
 
@@ -13,22 +16,31 @@ CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/aurora"
 CACHE_FILE="$CACHE_DIR/last-wallpaper"
 mkdir -p "$CACHE_DIR"
 
+# awww reemplazó a swww en los repos de Arch; el CLI es idéntico.
+SWWW="$(command -v swww || command -v awww || true)"
+DAEMON="${SWWW:+$SWWW-daemon}"
+
 usage() {
     echo "Uso: $0 [--init | --set /ruta/imagen.png]" >&2
 }
 
+if [[ -z "$SWWW" ]]; then
+    echo "aurora: instala swww o awww para cambiar el fondo animado." >&2
+    exit 0
+fi
+
 start_daemon() {
-    if ! pgrep -x swww-daemon >/dev/null 2>&1; then
-        swww-daemon --format xrgb >/dev/null 2>&1 &
+    if ! pgrep -x "$(basename "$DAEMON")" >/dev/null 2>&1; then
+        "$DAEMON" --format xrgb >/dev/null 2>&1 &
         for _ in {1..25}; do
-            swww query >/dev/null 2>&1 && break
+            "$SWWW" query >/dev/null 2>&1 && break
             sleep 0.2
         done
     fi
 }
 
 animate() {
-    swww img "$1" \
+    "$SWWW" img "$1" \
         --transition-type grow \
         --transition-pos 0.85,0.9 \
         --transition-duration 1.2 \

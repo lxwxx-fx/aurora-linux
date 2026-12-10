@@ -19,7 +19,7 @@ Atajos y accesos:
 |---|---|
 | Cambiar de tema | `Súper + T` |
 | Cambiar de tema | Icono de paleta en Waybar (clic o scroll) |
-| Fondo del tema | Se aplica solo con una transición `grow` de `swww` |
+| Fondo del tema | Se aplica solo con una transición `grow` de `awww` (o `swww`) |
 
 El tema activo se guarda en `~/.config/aurora/theme`.
 
@@ -41,7 +41,7 @@ Cada tema también elige su wallpaper (`aurora-01/02/03.png`).
 | `~/.config/kitty/theme.conf` | se reescribe completo (colores ANSI) |
 | `~/.config/waybar/style.css` | bloque entre `AURORA-THEME-BEGIN` y `AURORA-THEME-END` |
 | `~/.config/swaync/style.css` | bloque entre marcadores |
-| `~/.config/wlogout/style.css` | bloque entre marcadores |
+| `~/.config/wlogout/style.css` | bloque entre marcadores (solo si tienes wlogout) |
 | `~/.config/rofi/aurora.rasi` | variables `bg`, `bg-alt`, `fg`, `muted`, `accent`, `accent-2`, `urgent` |
 | `~/.config/hypr/hyprlock.conf` | líneas etiquetadas con `# aurora:*` |
 | Fondo de pantalla | `wallpaper.sh --set` + caché `~/.cache/aurora/last-wallpaper` |
@@ -100,6 +100,6 @@ Puedes editarlos a mano; `aurora-theme` solo sobrescribe las zonas marcadas.
 |---|---|
 | Waybar no cambia de color | `pkill -USR2 -x waybar` o reinicia la barra |
 | Rofi mantiene colores viejos | vuelve a abrirlo (lee el `.rasi` al arrancar) |
-| El fondo no cambia | comprueba `swww query`; si falla, `swww-daemon &` |
+| El fondo no cambia | comprueba `awww query` (o `swww query`); si falla, `awww-daemon &` |
 | `aurora-theme: command not found` | `sudo install -Dm755 archiso/airootfs/usr/local/bin/aurora-theme /usr/local/bin/aurora-theme` |
 | El tema no persiste tras reiniciar | no borres `~/.config/aurora/theme` |

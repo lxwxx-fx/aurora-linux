@@ -20,6 +20,7 @@ for f in \
     archiso/airootfs/etc/skel/.config/waybar/style.css \
     archiso/airootfs/usr/share/backgrounds/aurora/aurora-01.png \
     archiso/airootfs/usr/local/bin/aurora-theme \
+    archiso/airootfs/usr/local/bin/aurora-power \
     archiso/airootfs/etc/plymouth/plymouthd.conf \
     archiso/airootfs/etc/mkinitcpio.conf.d/aurora-archiso.conf \
     archiso/airootfs/usr/share/plymouth/themes/aurora/aurora.plymouth \
@@ -63,18 +64,37 @@ done < <(find archiso/airootfs -type f \( -name '*.json' -o -name '*.jsonc' -o -
 
 echo "▸ Scripts ejecutables"
 for f in build.sh install.sh scripts/run-qemu.sh scripts/make-usb.sh \
+         scripts/build-docker.sh \
          archiso/airootfs/root/customize_airootfs.sh \
          archiso/airootfs/usr/local/bin/aurora-theme \
+         archiso/airootfs/usr/local/bin/aurora-power \
          archiso/airootfs/etc/skel/.config/hypr/scripts/wallpaper.sh \
          archiso/airootfs/etc/skel/.config/hypr/scripts/keybinds.sh; do
     [[ -x "$f" ]] && ok "$f" || bad "sin permiso +x: $f (chmod +x)"
 done
 
+echo "▸ Paquetes que existen en Arch"
+# Renombrados o de AUR que romperían el build de la ISO.
+while read -r viejo nuevo; do
+    if grep -qx "$viejo" archiso/packages.x86_64; then
+        bad "'$viejo' no está en los repos oficiales; usa '$nuevo'"
+    else
+        ok "sin '$viejo' (correcto: $nuevo)"
+    fi
+done <<'EOF'
+tuigreet greetd-tuigreet
+rofi-wayland rofi
+swww awww
+p7zip 7zip
+adw-gtk3 adw-gtk-theme
+libva-mesa-driver mesa
+wlogout aurora-power (rofi)
+EOF
+
 echo "▸ Temas intercambiables"
 for f in \
     archiso/airootfs/etc/skel/.config/waybar/style.css \
-    archiso/airootfs/etc/skel/.config/swaync/style.css \
-    archiso/airootfs/etc/skel/.config/wlogout/style.css; do
+    archiso/airootfs/etc/skel/.config/swaync/style.css; do
     begin=$(grep -c 'AURORA-THEME-BEGIN' "$f" || true)
     end=$(grep -c 'AURORA-THEME-END' "$f" || true)
     if [[ "$begin" == 1 && "$end" == 1 ]]; then

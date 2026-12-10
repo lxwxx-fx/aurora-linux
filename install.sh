@@ -42,6 +42,7 @@ if [[ -d "$SCRIPT_DIR/archiso/airootfs/etc/skel" ]]; then
     BG_SRC="$SCRIPT_DIR/archiso/airootfs/usr/share/backgrounds/aurora"
     SHARE_SRC="$SCRIPT_DIR/archiso/airootfs/usr/share/aurora"
     AURORA_THEME_SRC="$SCRIPT_DIR/archiso/airootfs/usr/local/bin/aurora-theme"
+    AURORA_POWER_SRC="$SCRIPT_DIR/archiso/airootfs/usr/local/bin/aurora-power"
     PLYMOUTH_SRC="$SCRIPT_DIR/archiso/airootfs/usr/share/plymouth/themes/aurora"
 elif [[ -d "$BUNDLE_DIR/skel" ]]; then
     SKEL="$BUNDLE_DIR/skel"
@@ -49,6 +50,7 @@ elif [[ -d "$BUNDLE_DIR/skel" ]]; then
     BG_SRC="$BUNDLE_DIR/backgrounds"
     SHARE_SRC="$BUNDLE_DIR/share"
     AURORA_THEME_SRC="$BUNDLE_DIR/bin/aurora-theme"
+    AURORA_POWER_SRC="$BUNDLE_DIR/bin/aurora-power"
     PLYMOUTH_SRC="$BUNDLE_DIR/plymouth"
 else
     echo "✗ No encuentro los archivos de Aurora (skel, packages.x86_64)." >&2
@@ -111,6 +113,10 @@ if [[ -n "$ROOT_TARGET" ]]; then
     if [[ -n "$AURORA_THEME_SRC" && -f "$AURORA_THEME_SRC" ]]; then
         cp "$AURORA_THEME_SRC" "$DEST/bin/aurora-theme"
         chmod +x "$DEST/bin/aurora-theme"
+    fi
+    if [[ -n "$AURORA_POWER_SRC" && -f "$AURORA_POWER_SRC" ]]; then
+        cp "$AURORA_POWER_SRC" "$DEST/bin/aurora-power"
+        chmod +x "$DEST/bin/aurora-power"
     fi
     if [[ -n "$PLYMOUTH_SRC" && -d "$PLYMOUTH_SRC" ]]; then
         cp -a "$PLYMOUTH_SRC" "$DEST/plymouth"
@@ -178,6 +184,13 @@ if [[ -n "$AURORA_THEME_SRC" && -f "$AURORA_THEME_SRC" ]]; then
     install -Dm755 "$AURORA_THEME_SRC" /usr/local/bin/aurora-theme
 else
     echo "  ⚠ No encontré aurora-theme; se omite."
+fi
+
+echo "▸ Instalando el menú de energía…"
+if [[ -n "$AURORA_POWER_SRC" && -f "$AURORA_POWER_SRC" ]]; then
+    install -Dm755 "$AURORA_POWER_SRC" /usr/local/bin/aurora-power
+else
+    echo "  ⚠ No encontré aurora-power; se omite."
 fi
 
 echo "▸ Respaldando configuraciones existentes…"

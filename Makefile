@@ -1,12 +1,15 @@
 SHELL := /bin/bash
 ISO   := out/aurora-linux-2026.1-x86_64.iso
 
-.PHONY: all build clean run run-bios usb check bootstrap install help
+.PHONY: all build docker clean run run-bios usb check bootstrap install help
 
 all: build
 
 build:          ## Construye la ISO (Arch, root)
 	sudo ./build.sh
+
+docker:         ## Construye la ISO en un contenedor Arch (Kali/Debian/…)
+	./scripts/build-docker.sh
 
 run:            ## Prueba la ISO en QEMU (UEFI + GL)
 	./scripts/run-qemu.sh

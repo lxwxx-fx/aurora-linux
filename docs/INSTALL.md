@@ -92,8 +92,8 @@ Súper + Mayús + R
 
 ### Temas
 
-`aurora-theme` reescribe la paleta de Hyprland, Waybar, Kitty, Rofi, SwayNC,
-Hyprlock y wlogout, y cambia el fondo con transición. El tema activo se guarda
+`aurora-theme` reescribe la paleta de Hyprland, Waybar, Kitty, Rofi, SwayNC
+y Hyprlock, y cambia el fondo con transición. El tema activo se guarda
 en `~/.config/aurora/theme`. Detalles en [`THEMES.md`](THEMES.md).
 
 ### Teclado

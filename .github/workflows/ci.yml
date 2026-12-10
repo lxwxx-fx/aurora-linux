@@ -24,7 +24,8 @@ jobs:
             scripts/*.sh \
             archiso/airootfs/root/customize_airootfs.sh \
             archiso/airootfs/etc/skel/.config/hypr/scripts/*.sh \
-            archiso/airootfs/usr/local/bin/aurora-theme
+            archiso/airootfs/usr/local/bin/aurora-theme \
+            archiso/airootfs/usr/local/bin/aurora-power
 
       - name: Validar perfil
         run: ./scripts/check-profile.sh

@@ -34,6 +34,7 @@ trap cleanup EXIT
 # En archivos copiados desde Windows los bits +x pueden perderse.
 chmod +x archiso/airootfs/root/customize_airootfs.sh \
     archiso/airootfs/usr/local/bin/aurora-theme \
+    archiso/airootfs/usr/local/bin/aurora-power \
     archiso/airootfs/etc/skel/.config/hypr/scripts/*.sh 2>/dev/null || true
 
 echo "▸ Preparando bundle post-instalación dentro de la ISO…"
@@ -45,8 +46,10 @@ cp -a archiso/airootfs/etc/skel "$STAGE/skel"
 cp -a archiso/airootfs/usr/share/backgrounds/aurora/. "$STAGE/backgrounds/"
 cp -a archiso/airootfs/usr/share/aurora/. "$STAGE/share/"
 cp archiso/airootfs/usr/local/bin/aurora-theme "$STAGE/bin/"
+cp archiso/airootfs/usr/local/bin/aurora-power "$STAGE/bin/"
 cp -a archiso/airootfs/usr/share/plymouth/themes/aurora "$STAGE/plymouth"
-chmod +x "$STAGE/install.sh" "$STAGE/bin/aurora-theme" "$STAGE/skel/.config/hypr/scripts/"*.sh
+chmod +x "$STAGE/install.sh" "$STAGE/bin/aurora-theme" "$STAGE/bin/aurora-power" \
+    "$STAGE/skel/.config/hypr/scripts/"*.sh
 
 mkdir -p out
 rm -rf work

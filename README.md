@@ -8,7 +8,7 @@
 
 ![Fondo Aurora](branding/wallpaper/aurora-01.png)
 
-> Estado: **v0.1 «Borealis»** — perfil archiso funcional + escritorio completo. Probada en VM y hardware con GPU Intel/AMD.
+> Estado: **v0.2 «Polaris»** — perfil archiso funcional + escritorio completo + Plymouth + temas. Probada en VM y hardware con GPU Intel/AMD.
 
 ---
 
@@ -19,15 +19,15 @@
 | Base | Arch Linux x86_64, kernel `linux`, firmware libre |
 | Escritorio | Hyprland (Wayland) con blur, sombras, bordes animados y transiciones |
 | Barra | Waybar transparente con blur, workspaces en píldora y visualizador **cava** |
-| Lanzador | Rofi-wayland con tema Aurora |
+| Lanzador | Rofi con tema Aurora |
 | Terminal | Kitty con paleta Aurora y opacidad |
 | Notificaciones | SwayNC con centro de control |
 | Bloqueo | Hyprlock animado con reloj |
-| Energía | wlogout con 4 acciones |
-| Fondos | 3 wallpapers originales + rotación animada con `swww` |
+| Energía | Menú de energía con Rofi (5 acciones) |
+| Fondos | 3 wallpapers originales + rotación animada con `awww` |
 | Temas | 3 paletas (`borealis`, `nocturne`, `forest`) con `aurora-theme` en vivo |
 | Arranque | Plymouth con logo orbital y progreso luminoso |
-| Login | greetd (autologin en live, tuigreet al instalar) |
+| Login | greetd (autologin en live, `tuigreet` al instalar) |
 | Instalador | `archinstall` incluido en la ISO |
 
 ### Paleta
@@ -46,12 +46,13 @@
 
 ## 🚀 Inicio rápido
 
-Necesitas **Arch Linux** (VM o hardware) para compilar. La ISO resultante arranca en UEFI y BIOS.
+### Opción A — Arch Linux (nativo)
 
 ```bash
 # 0. Si copiaste el proyecto desde Windows, restaura los permisos:
 chmod +x build.sh install.sh scripts/*.sh \
   archiso/airootfs/root/customize_airootfs.sh \
+  archiso/airootfs/usr/local/bin/aurora-* \
   archiso/airootfs/etc/skel/.config/hypr/scripts/*.sh
 
 # 1. Dependencias (Arch)
@@ -66,6 +67,19 @@ sudo ./build.sh
 # 4. Grabar a USB
 sudo ./scripts/make-usb.sh --device /dev/sdX
 ```
+
+### Opción B — Kali, Debian, Ubuntu o Fedora (Docker)
+
+No necesitas Arch ni `pacman` en el host:
+
+```bash
+sudo apt install -y docker.io          # Kali/Debian
+sudo systemctl enable --now docker
+./scripts/build-docker.sh              # compila en un contenedor Arch
+./scripts/run-qemu.sh                  # probar (qemu + ovmf en el host)
+```
+
+Detalles y solución de problemas: [`docs/BUILD.md`](docs/BUILD.md).
 
 Usuario live: **aurora** · contraseña: **aurora** · root: **aurora**
 

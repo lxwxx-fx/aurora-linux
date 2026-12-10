@@ -93,6 +93,6 @@
   "custom/power": {
     "format": "⏻",
     "tooltip": "Energía (Súper + Esc)",
-    "on-click": "wlogout"
+    "on-click": "aurora-power"
   }
 }

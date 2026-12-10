@@ -15,9 +15,26 @@ if [[ -z "$ISO" ]]; then
 fi
 
 if ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
-    echo "✗ Falta qemu. Instálalo: sudo pacman -S qemu-full" >&2
+    echo "✗ Falta qemu." >&2
+    echo "  Arch:         sudo pacman -S qemu-full" >&2
+    echo "  Kali/Debian:  sudo apt install -y qemu-system-x86 qemu-system-gui" >&2
     exit 1
 fi
+
+# Busca el firmware UEFI en las rutas de Arch y de Debian/Kali.
+find_firmware() {
+    local pattern="$1" dir hit
+    for dir in /usr/share/edk2 /usr/share/edk2-ovmf /usr/share/OVMF \
+        /usr/share/ovmf /usr/share/qemu; do
+        [[ -d "$dir" ]] || continue
+        hit="$(find "$dir" -iname "$pattern" -print -quit 2>/dev/null || true)"
+        if [[ -n "$hit" ]]; then
+            printf '%s\n' "$hit"
+            return 0
+        fi
+    done
+    return 0
+}
 
 ARGS=(
     -m 4096
@@ -31,10 +48,12 @@ ARGS=(
 if [[ "$BIOS" -eq 1 ]]; then
     ARGS+=(-vga virtio)
 else
-    CODE="$(find /usr/share/edk2* -iname 'OVMF_CODE*.fd' 2>/dev/null | head -1)"
-    VARS_TEMPLATE="$(find /usr/share/edk2* -iname 'OVMF_VARS*.fd' 2>/dev/null | head -1)"
+    CODE="$(find_firmware 'OVMF_CODE*.fd')"
+    VARS_TEMPLATE="$(find_firmware 'OVMF_VARS*.fd')"
     if [[ -z "$CODE" || -z "$VARS_TEMPLATE" ]]; then
-        echo "✗ Falta edk2-ovmf: sudo pacman -S edk2-ovmf" >&2
+        echo "✗ Falta el firmware UEFI (OVMF)." >&2
+        echo "  Arch:         sudo pacman -S edk2-ovmf" >&2
+        echo "  Kali/Debian:  sudo apt install -y ovmf" >&2
         exit 1
     fi
     VARS="$(mktemp --suffix=-OVMF_VARS.fd)"
@@ -49,12 +68,14 @@ fi
 if [[ -w /dev/kvm ]]; then
     ARGS+=(-enable-kvm -cpu host)
 else
-    echo "⚠ /dev/kvm no disponible: la VM será muy lenta."
+    echo "⚠ /dev/kvm no disponible: la VM será muy lenta." >&2
+    echo "  Kali/Debian: sudo usermod -aG kvm \$USER  (y vuelve a entrar)" >&2
     ARGS+=(-cpu max)
 fi
 
 # GL es necesario para que Hyprland arranque con aceleración.
-ARGS+=(-device virtio-vga-gl -display gtk,gl=on)
+# Si falla el backend GTK: AURORA_QEMU_DISPLAY=sdl,gl=on ./scripts/run-qemu.sh
+ARGS+=(-device virtio-vga-gl -display "${AURORA_QEMU_DISPLAY:-gtk,gl=on}")
 
 echo "▸ Arrancando $ISO…"
 qemu-system-x86_64 "${ARGS[@]}"

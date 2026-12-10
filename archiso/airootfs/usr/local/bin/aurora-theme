@@ -7,7 +7,7 @@
 #   aurora-theme borealis|nocturne|forest
 #   aurora-theme next|prev       cicla entre temas
 #
-# Reescribe Hyprland, Kitty, Waybar, SwayNC, Rofi, Hyprlock y wlogout.
+# Reescribe Hyprland, Kitty, Waybar, SwayNC, Rofi, Hyprlock y el fondo.
 # ------------------------------------------------------------------
 set -euo pipefail
 
@@ -186,6 +186,9 @@ apply_swaync() {
 }
 
 apply_wlogout() {
+    # Compatibilidad: si el usuario aún tiene wlogout configurado.
+    local file="$CONFIG/wlogout/style.css"
+    [[ -f "$file" ]] || return 0
     local block
     block="@define-color text $TEXT;
 @define-color accent1 $ACCENT1;
@@ -194,7 +197,7 @@ apply_wlogout() {
 @define-color hover_bg $(rgba "$ACCENT1" 0.14);
 @define-color hover_border $(rgba "$ACCENT1" 0.5);
 @define-color ink #05070F;"
-    replace_block "$CONFIG/wlogout/style.css" "AURORA-THEME-BEGIN" "AURORA-THEME-END" "$block"
+    replace_block "$file" "AURORA-THEME-BEGIN" "AURORA-THEME-END" "$block"
 }
 
 apply_rofi() {

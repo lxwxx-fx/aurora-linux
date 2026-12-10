@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# ------------------------------------------------------------------
+# Aurora Linux — menú de energía (rofi).
+#
+# Sustituye a wlogout, que solo está en AUR: así el perfil se
+# construye únicamente con paquetes de los repos oficiales.
+# ------------------------------------------------------------------
+set -euo pipefail
+
+if ! command -v rofi >/dev/null 2>&1; then
+    echo "aurora-power: falta rofi (paquete rofi)." >&2
+    exit 1
+fi
+
+menu=("Bloquear" "Cerrar sesión" "Suspender" "Reiniciar" "Apagar")
+
+action="$(printf '%s\n' "${menu[@]}" | rofi -dmenu -i -no-custom \
+    -p "Aurora · Energía" \
+    -theme-str 'window { width: 380px; } listview { lines: 5; }' || true)"
+
+case "$action" in
+    "Bloquear")
+        if command -v hyprlock >/dev/null 2>&1; then
+            exec hyprlock
+        fi
+        exec loginctl lock-session
+        ;;
+    "Cerrar sesión")
+        exec hyprctl dispatch exit
+        ;;
+    "Suspender")
+        exec systemctl suspend
+        ;;
+    "Reiniciar")
+        exec systemctl reboot
+        ;;
+    "Apagar")
+        exec systemctl poweroff
+        ;;
+esac

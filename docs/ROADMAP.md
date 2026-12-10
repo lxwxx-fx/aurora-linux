@@ -4,17 +4,19 @@
 
 - [x] Perfil archiso (UEFI GRUB + BIOS syslinux) con branding
 - [x] Hyprland con blur, sombras, bordes animados y animaciones de ventanas/workspaces
-- [x] Waybar + cava, Rofi, Kitty, SwayNC, Hyprlock, wlogout
-- [x] 3 wallpapers originales y rotación animada (swww)
+- [x] Waybar + cava, Rofi, Kitty, SwayNC, Hyprlock, menú de energía con Rofi
+- [x] 3 wallpapers originales y rotación animada (`awww`, antiguo `swww`)
 - [x] Usuario live `aurora`, autologin vía greetd
 - [x] Post-instalación `install.sh` (paquetes + dotfiles + greetd/tuigreet)
 - [x] Docs en español y verificador estático
 
-## v0.2 «Polaris»
+## v0.2 «Polaris» — actual
 
-- [ ] **Plymouth** con logo y fondo Aurora (splash sin texto)
+- [x] **Plymouth** con logo y fondo Aurora (splash sin texto)
+- [x] Selector de temas: 3 variantes (Borealis, Nocturne, Forest) con un solo comando
+- [x] Compilación desde cualquier distro con Docker/Podman (`scripts/build-docker.sh`)
+- [x] CI con ShellCheck + verificación del perfil
 - [ ] **aurora-welcome**: bienvenida GTK (drivers, idioma, temas, enlaces)
-- [ ] Selector de temas: 3 variantes (Borealis, Nocturne, Forest) con un solo comando
 - [ ] Wallpapers animados (WEBP/GIF) y transiciones programadas
 - [ ] Presets de Waybar (compacta / extendida)
 - [ ] ISO auto-construida en CI (GitHub Actions con contenedor Arch)

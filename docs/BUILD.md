@@ -25,6 +25,7 @@ Si el proyecto llegó desde Windows (zip/USB), restaura primero los permisos:
 chmod +x build.sh install.sh scripts/*.sh \
   archiso/airootfs/root/customize_airootfs.sh \
   archiso/airootfs/usr/local/bin/aurora-theme \
+  archiso/airootfs/usr/local/bin/aurora-power \
   archiso/airootfs/etc/skel/.config/hypr/scripts/*.sh
 ```
 
@@ -96,23 +97,80 @@ El script rechaza discos montados, el disco raíz y exige escribir `BORRAR`.
 
 | Síntoma | Causa / solución |
 |---|---|
-| `mkarchiso: command not found` | `sudo pacman -S archiso` |
+| `mkarchiso: command not found` | `sudo pacman -S archiso` (o usa Docker) |
 | Error de firmas GPG | `sudo pacman -Sy archlinux-keyring` y reintenta |
 | «No space left on device» | Limpia `work/`, `out/` y caché (`/var/cache/pacman/pkg`) |
-| Paquete no encontrado | Actualiza el sistema antes (`pacman -Syu`); el perfil usa repos `core`/`extra` |
+| `target not found: X` | El paquete cambió de nombre o es de AUR. Revisa la lista de abajo |
 | La ISO no arranca en UEFI | Verifica que el USB se grabó en modo DD (no Rufus ISO-mode) |
 | Hyprland falla en VM | Falta GL; usa virtio-gl o hardware real |
+
+### Nombres de paquetes (Arch 2026)
+
+El perfil usa **solo repos oficiales**. Estos nombres ya cambiaron y están
+actualizados en `archiso/packages.x86_64`:
+
+| Antes (AUR o antiguo) | Ahora |
+|---|---|
+| `tuigreet` | `greetd-tuigreet` |
+| `rofi-wayland` | `rofi` |
+| `swww` | `awww` (mismo CLI; binario `awww`) |
+| `p7zip` | `7zip` |
+| `adw-gtk3` | `adw-gtk-theme` (temas `adw-gtk3`/`adw-gtk3-dark`) |
+| `libva-mesa-driver` | incluido en `mesa` |
+| `wlogout` | sustituido por `aurora-power` (menú Rofi) |
 
 ### WSL2
 
 Puedes compilar dentro de WSL2 (Ubuntu → instala una distro Arch con `wsl --install -d archlinux` y ejecuta `sudo pacman -Sy archiso`). No podrás pasar el USB a WSL2: compila la ISO, cópiala a Windows y grábala con Rufus/balenaEtcher en modo DD.
 
-### Docker
+### Kali, Debian, Ubuntu o Fedora con Docker
+
+`scripts/build-docker.sh` hace todo dentro de un contenedor `archlinux:latest`
+(descarga la imagen, actualiza el llavero, instala `archiso` + `grub` y llama a
+`build.sh`). No requiere Arch en el host.
 
 ```bash
-docker run --rm --privileged -v "$PWD:/work" -w /work archlinux:latest \
-  bash -c "pacman -Sy --noconfirm archiso && ./build.sh"
+# Kali/Debian/Ubuntu
+sudo apt update && sudo apt install -y docker.io
+sudo systemctl enable --now docker
+
+# 20 GB libres como mínimo
+df -h ~
+
+./scripts/build-docker.sh
 ```
+
+* Motor: usa `docker` o `podman` (detecta cuál hay). Fuerza uno con
+  `CONTAINER_ENGINE=podman ./scripts/build-docker.sh`.
+* Imagen: `IMAGE=archlinux:latest ./scripts/build-docker.sh`.
+* El contenedor escribe como root; el script devuelve `out/` y `work/` a tu
+  usuario con `chown`.
+* Si tu usuario no puede hablar con Docker, el script reintenta con `sudo`.
+
+Comando equivalente a mano (por si quieres depurar):
+
+```bash
+sudo docker run --rm -it --privileged -v "$PWD:/profile" -w /profile \
+  archlinux:latest bash -lc '
+    pacman -Syu --noconfirm --needed archlinux-keyring
+    pacman -S --noconfirm --needed archiso grub
+    ./build.sh
+  '
+```
+
+> `grub` es *optdepend* de archiso: sin él no se genera el arranque UEFI.
+
+### Probar desde Kali/Debian
+
+```bash
+sudo apt install -y qemu-system-x86 qemu-system-gui ovmf
+sudo usermod -aG kvm "$USER"      # vuelve a iniciar sesión
+./scripts/run-qemu.sh
+```
+
+El script busca OVMF en `/usr/share/edk2*` (Arch) y en `/usr/share/OVMF`
+(Debian/Kali). Si el backend GTK falla, prueba
+`AURORA_QEMU_DISPLAY=sdl,gl=on ./scripts/run-qemu.sh`.
 
 ## Cache y velocidad
 

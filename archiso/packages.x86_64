@@ -1,5 +1,9 @@
 # ------------------------------------------------------------------
 # Aurora Linux — paquetes del sistema live
+#
+# Solo repos oficiales (core/extra). Nada de AUR: mkarchiso no lo ve.
+# Nombres actualizados: greetd-tuigreet, rofi (antes rofi-wayland),
+# awww (antes swww), 7zip (antes p7zip), adw-gtk-theme (antes adw-gtk3).
 # ------------------------------------------------------------------
 
 # Base
@@ -49,16 +53,15 @@ xdg-desktop-portal-gtk
 polkit
 polkit-gnome
 greetd
-tuigreet
+greetd-tuigreet
 waybar
-rofi-wayland
+rofi
 kitty
-swww
+awww
 swaync
 hyprlock
 hypridle
 hyprpicker
-wlogout
 grim
 slurp
 swappy
@@ -87,7 +90,7 @@ curl
 wget
 unzip
 zip
-p7zip
+7zip
 btop
 fastfetch
 cava
@@ -97,7 +100,6 @@ mesa
 vulkan-radeon
 vulkan-intel
 intel-media-driver
-libva-mesa-driver
 qt5-wayland
 qt6-wayland
 noto-fonts
@@ -105,7 +107,7 @@ noto-fonts-emoji
 ttf-jetbrains-mono-nerd
 inter-font
 papirus-icon-theme
-adw-gtk3
+adw-gtk-theme
 gnome-themes-extra
 gnome-keyring
 libsecret

@@ -11,7 +11,7 @@
 | Terminal | `.config/kitty/kitty.conf` |
 | Notificaciones | `.config/swaync/{config.json,style.css}` |
 | Bloqueo | `.config/hypr/hyprlock.conf` |
-| Energía | `.config/wlogout/{layout,style.css}` |
+| Energía | `aurora-power` (menú Rofi generado en `/usr/local/bin`) |
 | Fondos | `branding/wallpaper/` + `branding/generate.ps1` |
 | Paquetes del live | `archiso/packages.x86_64` |
 | Menús de arranque | `archiso/grub/grub.cfg`, `archiso/syslinux/syslinux.cfg` |
@@ -49,7 +49,7 @@ toca estos archivos:
 * `waybar/style.css` (bloque entre `AURORA-THEME-BEGIN/END`)
 * `rofi/aurora.rasi` (bloque `*`)
 * `kitty/theme.conf` (`color0`…`color15`)
-* `swaync/style.css` y `wlogout/style.css` (bloques marcados)
+* `waybar/style.css`, `swaync/style.css` y (si tienes wlogout) `wlogout/style.css`
 * `hyprlock.conf` (líneas con `# aurora:*`)
 
 Detalles y cómo crear un tema nuevo: [`THEMES.md`](THEMES.md).
@@ -69,7 +69,7 @@ cp branding/wallpaper/*.png archiso/airootfs/usr/share/backgrounds/aurora/
 La rotación es aleatoria (`Súper + W`). Para fijar uno:
 
 ```bash
-swww img /usr/share/backgrounds/aurora/aurora-02.png --transition-type wipe
+awww img /usr/share/backgrounds/aurora/aurora-02.png --transition-type wipe
 ```
 
 ## 3. Paquetes
