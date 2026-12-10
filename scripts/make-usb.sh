@@ -47,7 +47,7 @@ if [[ -n "$ROOT_DISK" && "$TARGET_DISK" == "$ROOT_DISK" ]]; then
     exit 1
 fi
 
-if lsblk -nlo MOUNTPOINTS "$DEVICE" | grep -q .; then
+if [[ -n "$(lsblk -nlo MOUNTPOINTS "$DEVICE")" ]]; then
     echo "✗ Hay particiones montadas en $DEVICE. Desmóntalas y reintenta." >&2
     exit 1
 fi

@@ -41,7 +41,7 @@ for p in grub syslinux mkinitcpio mkinitcpio-archiso plymouth; do
 done
 INITRAMFS="archiso/airootfs/etc/mkinitcpio.conf.d/aurora-archiso.conf"
 for h in archiso memdisk plymouth microcode; do
-    grep -qE "^HOOKS=.*[[:space:](]$h[[:space:])]" "$INITRAMFS" \
+    grep -qE "^HOOKS=.*[[:space:](]${h}[[:space:])]" "$INITRAMFS" \
         && ok "hook $h" || bad "falta el hook $h en $INITRAMFS"
 done
 if grep -q 'ucode.img' archiso/grub/grub.cfg archiso/syslinux/syslinux.cfg; then

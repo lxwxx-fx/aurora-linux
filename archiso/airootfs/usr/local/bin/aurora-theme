@@ -282,11 +282,11 @@ case "${1:-}" in
         done
         apply_theme borealis
         ;;
-    -*|help|--help)
+    help|--help|-*)
         usage
         ;;
     *)
-        if printf '%s\n' "${THEMES[@]}" | grep -qx -- "$1"; then
+        if grep -qx -- "$1" < <(printf '%s\n' "${THEMES[@]}"); then
             apply_theme "$1"
         else
             usage >&2

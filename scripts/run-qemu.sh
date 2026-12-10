@@ -41,8 +41,8 @@ ARGS=(
     -smp 4
     -drive "file=$ISO,media=cdrom,readonly=on"
     -boot d
-    -netdev user,id=net0
-    -device virtio-net,netdev=net0
+    -netdev "user,id=net0"
+    -device "virtio-net,netdev=net0"
 )
 
 if [[ "$BIOS" -eq 1 ]]; then
