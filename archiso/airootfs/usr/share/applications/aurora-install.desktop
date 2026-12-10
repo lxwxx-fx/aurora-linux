@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar Aurora Linux
+Name[en]=Install Aurora Linux
+Comment=Abre el instalador archinstall en una terminal
+Comment[en]=Open the archinstall installer in a terminal
+Exec=kitty --title "Instalador de Aurora" -e sudo archinstall
+Icon=aurora-logo
+Terminal=false
+Categories=System;
+Keywords=install;archinstall;instalar;

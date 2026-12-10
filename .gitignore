@@ -1,0 +1,16 @@
+# Artefactos de compilación
+/work/
+/out/
+*.iso
+*.iso.sha256
+archiso/airootfs/usr/share/aurora/install/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Editores
+.vscode/
+.idea/

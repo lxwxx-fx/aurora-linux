@@ -1,0 +1,16 @@
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    terminal: "kitty";
+    drun-display-format: "{name}";
+    display-drun: "Aplicaciones";
+    display-run: "Ejecutar";
+    display-window: "Ventanas";
+    font: "JetBrainsMono Nerd Font 12";
+    disable-history: false;
+    sort: true;
+    sorting-method: "fzf";
+}
+
+@theme "aurora"

@@ -1,0 +1,87 @@
+/* ═══════════════════════════════════════════════════════════
+   Aurora Linux · rofi
+   ═══════════════════════════════════════════════════════════ */
+
+* {
+    bg:        #0A0E1Aee;
+    bg-alt:    #1A2238cc;
+    fg:        #C8D3F5;
+    muted:     #6B7899;
+    accent:    #7DF9FF;
+    accent-2:  #B388FF;
+    urgent:    #FF7EB6;
+
+    background-color: @bg;
+    text-color:       @fg;
+    border:           0;
+    margin:           0;
+    padding:          0;
+    spacing:          0;
+}
+
+window {
+    width:            720px;
+    border:           2px;
+    border-color:     @accent;
+    border-radius:    18px;
+    background-color: @bg;
+}
+
+mainbox {
+    padding: 16px;
+    spacing: 12px;
+}
+
+inputbar {
+    background-color: @bg-alt;
+    border-radius:    12px;
+    padding:          10px 14px;
+    spacing:          10px;
+}
+
+prompt {
+    text-color: @accent;
+}
+
+entry {
+    placeholder:       "Buscar aplicaciones…";
+    placeholder-color: @muted;
+}
+
+listview {
+    lines:      8;
+    columns:    1;
+    spacing:    6px;
+    scrollbar:  false;
+    padding:    4px 0;
+}
+
+element {
+    padding:      10px 12px;
+    border-radius: 10px;
+    spacing:      12px;
+}
+
+element selected {
+    background-color: @bg-alt;
+    text-color:       @accent;
+}
+
+element-icon {
+    size: 22px;
+}
+
+element-text {
+    vertical-align: 0.5;
+}
+
+scrollbar {
+    width: 6px;
+    border-radius: 3px;
+    background-color: @bg-alt;
+    handle-color: @accent;
+}
+
+case-indicator {
+    text-color: @muted;
+}

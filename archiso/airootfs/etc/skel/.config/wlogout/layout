@@ -1,0 +1,26 @@
+[
+  {
+    "label": "Bloquear",
+    "action": "hyprlock",
+    "text": "Bloquear",
+    "keybind": "l"
+  },
+  {
+    "label": "Cerrar sesión",
+    "action": "hyprctl dispatch exit",
+    "text": "Cerrar sesión",
+    "keybind": "e"
+  },
+  {
+    "label": "Reiniciar",
+    "action": "systemctl reboot",
+    "text": "Reiniciar",
+    "keybind": "r"
+  },
+  {
+    "label": "Apagar",
+    "action": "systemctl poweroff",
+    "text": "Apagar",
+    "keybind": "s"
+  }
+]

@@ -1,0 +1,20 @@
+
+  ╭──────────────────────────────────────────────────────────────╮
+  │                                                              │
+  │      ▄▀█ █░█ █▀█ █▀█ █▀█ ▄▀█        Aurora Linux 2026.1      │
+  │      █▀█ █▄█ █▀▄ █▄█ █▀▄ █▀█        Borealis                 │
+  │                                                              │
+  │   Usuario: aurora          Contraseña: aurora                │
+  │   La contraseña de root también es: aurora                   │
+  │                                                              │
+  │   · Super + Return      abrir terminal                       │
+  │   · Super + R           lanzador de aplicaciones             │
+  │   · Super + A           lista de atajos                      │
+  │   · Super + Escape      menú de energía                      │
+  │   · Waybar → icono ⏻    menú de energía                      │
+  │                                                              │
+  │   Instalar: `archinstall`   (el escritorio se aplica con     │
+  │   el script install.sh del proyecto; ver docs/INSTALL.md)    │
+  │                                                              │
+  ╰──────────────────────────────────────────────────────────────╯
+

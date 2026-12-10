@@ -1,0 +1,33 @@
+# Aurora Linux — tema GRUB (Borealis)
+
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#05070F"
+terminal-font: "Unifont Regular 16"
+
++ boot_menu {
+    left = 18%
+    top = 38%
+    width = 64%
+    height = 42%
+    item_height = 40
+    item_padding = 12
+    item_spacing = 10
+    icon_width = 24
+    icon_height = 24
+    item_color = "#C8D3F5"
+    selected_item_color = "#7DF9FF"
+    item_font = "Unifont Regular 16"
+    selected_item_font = "Unifont Bold 16"
+    scrollbar = false
+}
+
++ label {
+    top = 86%
+    left = 0
+    width = 100%
+    align = "center"
+    color = "#6B7899"
+    font = "Unifont Regular 16"
+    text = "Aurora Linux  ·  vive en movimiento  ·  usuario: aurora  /  contraseña: aurora"
+}

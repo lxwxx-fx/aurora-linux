@@ -1,0 +1,11 @@
+NAME="Aurora Linux"
+PRETTY_NAME="Aurora Linux 2026.1 (Borealis)"
+ID=aurora
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;125;249;255"
+HOME_URL="https://example.org/aurora"
+DOCUMENTATION_URL="https://example.org/aurora/docs"
+SUPPORT_URL="https://example.org/aurora/support"
+BUG_REPORT_URL="https://example.org/aurora/issues"
+LOGO=aurora-logo

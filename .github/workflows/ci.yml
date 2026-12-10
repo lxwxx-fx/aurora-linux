@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  perfil:
+    name: Perfil y estilos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck jq
+
+      - name: ShellCheck
+        run: |
+          shellcheck -S warning \
+            build.sh install.sh \
+            scripts/*.sh \
+            archiso/airootfs/root/customize_airootfs.sh \
+            archiso/airootfs/etc/skel/.config/hypr/scripts/*.sh \
+            archiso/airootfs/usr/local/bin/aurora-theme
+
+      - name: Validar perfil
+        run: ./scripts/check-profile.sh

@@ -1,0 +1,26 @@
+; Aurora Linux · cava
+[general]
+framerate = 60
+bars = 0
+sensitivity = 110
+
+[input]
+method = pipewire
+source = auto
+
+[output]
+method = noncurses
+channels = mono
+mono_option = average
+
+[color]
+background = default
+foreground = default
+gradient = 1
+gradient_color_1 = '#7DF9FF'
+gradient_color_2 = '#B388FF'
+gradient_color_3 = '#FF7EB6'
+horizontal_gradient = 1
+
+[smoothing]
+noise_reduction = 60

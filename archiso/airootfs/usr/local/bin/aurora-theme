@@ -1,0 +1,293 @@
+#!/usr/bin/env bash
+# ------------------------------------------------------------------
+# Aurora Linux — selector de temas
+#
+#   aurora-theme                 muestra el tema actual
+#   aurora-theme list            lista los temas
+#   aurora-theme borealis|nocturne|forest
+#   aurora-theme next|prev       cicla entre temas
+#
+# Reescribe Hyprland, Kitty, Waybar, SwayNC, Rofi, Hyprlock y wlogout.
+# ------------------------------------------------------------------
+set -euo pipefail
+
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
+STATE_DIR="$CONFIG/aurora"
+STATE="$STATE_DIR/theme"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/aurora"
+WALL_DIR="${AURORA_WALLPAPERS:-/usr/share/backgrounds/aurora}"
+THEMES=(borealis nocturne forest)
+
+usage() {
+    cat <<'EOF'
+Uso: aurora-theme [borealis|nocturne|forest|next|prev|list]
+
+  Sin argumentos   muestra el tema activo
+  list             lista los temas disponibles
+  next / prev      cambia al siguiente/anterior
+EOF
+}
+
+hex_to_rgb() {
+    local h="${1#\#}"
+    printf '%d, %d, %d' "$((16#${h:0:2}))" "$((16#${h:2:2}))" "$((16#${h:4:2}))"
+}
+
+rgba() {
+    printf 'rgba(%s, %s)' "$(hex_to_rgb "$1")" "$2"
+}
+
+# Sustituye el contenido entre dos marcadores de un archivo.
+replace_block() {
+    local file="$1" begin="$2" end="$3" block="$4" tmp
+    [[ -f "$file" ]] || return 0
+    tmp="$(mktemp)"
+    awk -v b="$begin" -v e="$end" -v repl="$block" '
+        index($0, b) { print; print repl; skip = 1; next }
+        index($0, e) { skip = 0 }
+        !skip { print }
+    ' "$file" > "$tmp"
+    mv "$tmp" "$file"
+}
+
+load_palette() {
+    case "$1" in
+        borealis)
+            NAME="Borealis"
+            ACCENT1="#7DF9FF"; ACCENT2="#B388FF"; ACCENT3="#7CFFB2"
+            BG="#0A0E1A"; ALT="#141B2E"; OVERLAY="#1A2238"
+            TEXT="#C8D3F5"; MUTED="#6B7899"
+            WALLPAPER="aurora-01.png"
+            ;;
+        nocturne)
+            NAME="Nocturne"
+            ACCENT1="#FF7EB6"; ACCENT2="#B388FF"; ACCENT3="#7DF9FF"
+            BG="#120A18"; ALT="#1D1228"; OVERLAY="#2A1738"
+            TEXT="#F0D9EA"; MUTED="#9A7FA8"
+            WALLPAPER="aurora-02.png"
+            ;;
+        forest)
+            NAME="Forest"
+            ACCENT1="#7CFFB2"; ACCENT2="#7DF9FF"; ACCENT3="#B388FF"
+            BG="#07120F"; ALT="#0F201A"; OVERLAY="#163027"
+            TEXT="#D6F5E4"; MUTED="#7A9B8C"
+            WALLPAPER="aurora-03.png"
+            ;;
+        *)
+            usage >&2
+            exit 1
+            ;;
+    esac
+}
+
+current_theme() {
+    if [[ -f "$STATE" ]] && grep -qxE 'borealis|nocturne|forest' "$STATE"; then
+        cat "$STATE"
+    else
+        echo borealis
+    fi
+}
+
+apply_hypr() {
+    local file="$CONFIG/hypr/theme.conf"
+    [[ -d "$CONFIG/hypr" ]] || return 0
+    {
+        echo "# Aurora Linux — tema $NAME (generado por aurora-theme)"
+        printf '$accent1 = rgba(%see)\n' "${ACCENT1#\#}"
+        printf '$accent2 = rgba(%see)\n' "${ACCENT2#\#}"
+        printf '$accent3 = rgba(%see)\n' "${ACCENT3#\#}"
+        printf '$inactive = rgba(%saa)\n' "${OVERLAY#\#}"
+        printf '$shadow = rgba(%scc)\n' "${BG#\#}"
+    } > "$file"
+    if command -v hyprctl >/dev/null 2>&1; then
+        hyprctl reload >/dev/null 2>&1 || true
+    fi
+}
+
+apply_kitty() {
+    local file="$CONFIG/kitty/theme.conf"
+    [[ -d "$CONFIG/kitty" ]] || return 0
+    {
+        echo "# Aurora Linux — tema $NAME (generado por aurora-theme)"
+        echo "background $BG"
+        echo "foreground $TEXT"
+        echo "cursor $ACCENT1"
+        echo "cursor_text_color #05070F"
+        echo "selection_background $ACCENT2"
+        echo "selection_foreground #05070F"
+        echo "active_tab_background $OVERLAY"
+        echo "active_tab_foreground $ACCENT1"
+        echo "inactive_tab_background $BG"
+        echo "inactive_tab_foreground $MUTED"
+        echo "color0 $OVERLAY"
+        echo "color8 $MUTED"
+        echo "color1 #FF6B8A"
+        echo "color9 #FF7EB6"
+        echo "color2 $ACCENT3"
+        echo "color10 $ACCENT1"
+        echo "color3 #FFC777"
+        echo "color11 #FFD9A0"
+        echo "color4 $ACCENT1"
+        echo "color12 $ACCENT2"
+        echo "color5 $ACCENT2"
+        echo "color13 $ACCENT3"
+        echo "color6 #64D8CB"
+        echo "color14 #8FF7E8"
+        echo "color7 $TEXT"
+        echo "color15 $TEXT"
+    } > "$file"
+}
+
+apply_waybar() {
+    local block
+    block="@define-color bg $(rgba "$BG" 0.62);
+@define-color bg_alt $(rgba "$OVERLAY" 0.65);
+@define-color surface $BG;
+@define-color overlay $OVERLAY;
+@define-color text $TEXT;
+@define-color text_bright $TEXT;
+@define-color muted $MUTED;
+@define-color accent1 $ACCENT1;
+@define-color accent2 $ACCENT2;
+@define-color accent3 $ACCENT3;
+@define-color warning #FFC777;
+@define-color danger #FF6B8A;
+@define-color ink #05070F;
+@define-color border $(rgba "$ACCENT1" 0.14);
+@define-color hover $(rgba "$ACCENT1" 0.12);
+@define-color danger_soft $(rgba "$ACCENT3" 0.14);
+@define-color shadow rgba(3, 5, 12, 0.45);
+@define-color tooltip_bg $(rgba "$BG" 0.96);
+@define-color tooltip_border $(rgba "$ACCENT1" 0.25);"
+    replace_block "$CONFIG/waybar/style.css" "AURORA-THEME-BEGIN" "AURORA-THEME-END" "$block"
+    if command -v pkill >/dev/null 2>&1; then
+        pkill -USR2 -x waybar >/dev/null 2>&1 || true
+    fi
+}
+
+apply_swaync() {
+    local block
+    block="@define-color bg $(rgba "$BG" 0.94);
+@define-color bg_alt $ALT;
+@define-color text $TEXT;
+@define-color muted $MUTED;
+@define-color accent1 $ACCENT1;
+@define-color accent2 $ACCENT2;
+@define-color accent3 $ACCENT3;
+@define-color border $(rgba "$ACCENT1" 0.18);
+@define-color border_soft $(rgba "$ACCENT1" 0.10);
+@define-color accent_soft $(rgba "$ACCENT1" 0.12);
+@define-color hover $(rgba "$ACCENT3" 0.16);
+@define-color ink #05070F;"
+    replace_block "$CONFIG/swaync/style.css" "AURORA-THEME-BEGIN" "AURORA-THEME-END" "$block"
+    if command -v swaync-client >/dev/null 2>&1; then
+        swaync-client -rs >/dev/null 2>&1 || true
+    fi
+}
+
+apply_wlogout() {
+    local block
+    block="@define-color text $TEXT;
+@define-color accent1 $ACCENT1;
+@define-color button_bg $(rgba "$OVERLAY" 0.65);
+@define-color border $(rgba "$ACCENT1" 0.16);
+@define-color hover_bg $(rgba "$ACCENT1" 0.14);
+@define-color hover_border $(rgba "$ACCENT1" 0.5);
+@define-color ink #05070F;"
+    replace_block "$CONFIG/wlogout/style.css" "AURORA-THEME-BEGIN" "AURORA-THEME-END" "$block"
+}
+
+apply_rofi() {
+    local file="$CONFIG/rofi/aurora.rasi"
+    [[ -f "$file" ]] || return 0
+    sed -i -E \
+        -e "s|^([[:space:]]*bg:[[:space:]]*)#[0-9A-Fa-f]{6,8};|\1${BG}ee;|" \
+        -e "s|^([[:space:]]*bg-alt:[[:space:]]*)#[0-9A-Fa-f]{6,8};|\1${OVERLAY}cc;|" \
+        -e "s|^([[:space:]]*fg:[[:space:]]*)#[0-9A-Fa-f]{6,8};|\1${TEXT};|" \
+        -e "s|^([[:space:]]*muted:[[:space:]]*)#[0-9A-Fa-f]{6,8};|\1${MUTED};|" \
+        -e "s|^([[:space:]]*accent:[[:space:]]*)#[0-9A-Fa-f]{6,8};|\1${ACCENT1};|" \
+        -e "s|^([[:space:]]*accent-2:[[:space:]]*)#[0-9A-Fa-f]{6,8};|\1${ACCENT2};|" \
+        -e "s|^([[:space:]]*urgent:[[:space:]]*)#[0-9A-Fa-f]{6,8};|\1${ACCENT3};|" \
+        "$file"
+}
+
+apply_hyprlock() {
+    local file="$CONFIG/hypr/hyprlock.conf"
+    [[ -f "$file" ]] || return 0
+    sed -i -E \
+        -e "s|^([[:space:]]*)path = .*(# aurora:wallpaper).*$|\1path = $WALL_DIR/$WALLPAPER \2|" \
+        -e "s|^([[:space:]]*[a-z_]+ = )rgb\([^)]*\)([[:space:]]*# aurora:accent1)|\1rgb(${ACCENT1#\#})\2|" \
+        -e "s|^([[:space:]]*[a-z_]+ = )rgb\([^)]*\)([[:space:]]*# aurora:text)|\1rgb(${TEXT#\#})\2|" \
+        -e "s|^([[:space:]]*[a-z_]+ = )rgb\([^)]*\)([[:space:]]*# aurora:bg)|\1rgb(${BG#\#})\2|" \
+        -e "s|^([[:space:]]*[a-z_]+ = )rgb\([^)]*\)([[:space:]]*# aurora:muted)|\1rgb(${MUTED#\#})\2|" \
+        "$file"
+    sed -i -E "s|^([[:space:]]*)text = Aurora Linux.*$|\1text = Aurora Linux · $NAME|" "$file"
+}
+
+apply_wallpaper() {
+    [[ -f "$WALL_DIR/$WALLPAPER" ]] || return 0
+    if [[ -f "$CONFIG/hypr/scripts/wallpaper.sh" ]]; then
+        bash "$CONFIG/hypr/scripts/wallpaper.sh" --set "$WALL_DIR/$WALLPAPER" >/dev/null 2>&1 || true
+    fi
+    mkdir -p "$CACHE_DIR"
+    printf '%s\n' "$WALL_DIR/$WALLPAPER" > "$CACHE_DIR/last-wallpaper"
+}
+
+apply_theme() {
+    load_palette "$1"
+    mkdir -p "$STATE_DIR"
+    apply_hypr
+    apply_kitty
+    apply_waybar
+    apply_swaync
+    apply_wlogout
+    apply_rofi
+    apply_hyprlock
+    apply_wallpaper
+    printf '%s\n' "$1" > "$STATE"
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -a Aurora "Tema $NAME" "Aurora Linux · paleta aplicada" >/dev/null 2>&1 || true
+    fi
+    echo "✓ Tema: $NAME"
+}
+
+case "${1:-}" in
+    ""|current)
+        load_palette "$(current_theme)"
+        echo "$(current_theme) ($NAME)"
+        ;;
+    list)
+        printf '%s\n' "${THEMES[@]}"
+        ;;
+    next)
+        cur="$(current_theme)"
+        for i in "${!THEMES[@]}"; do
+            if [[ "${THEMES[$i]}" == "$cur" ]]; then
+                apply_theme "${THEMES[$(((i + 1) % ${#THEMES[@]}))]}"
+                exit 0
+            fi
+        done
+        apply_theme borealis
+        ;;
+    prev)
+        cur="$(current_theme)"
+        for i in "${!THEMES[@]}"; do
+            if [[ "${THEMES[$i]}" == "$cur" ]]; then
+                apply_theme "${THEMES[$(((i - 1 + ${#THEMES[@]}) % ${#THEMES[@]}))]}"
+                exit 0
+            fi
+        done
+        apply_theme borealis
+        ;;
+    -*|help|--help)
+        usage
+        ;;
+    *)
+        if printf '%s\n' "${THEMES[@]}" | grep -qx -- "$1"; then
+            apply_theme "$1"
+        else
+            usage >&2
+            exit 1
+        fi
+        ;;
+esac

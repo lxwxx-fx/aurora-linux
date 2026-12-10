@@ -1,0 +1,122 @@
+/* ═══════════════════════════════════════════════════════════
+   Aurora Linux · swaync (GTK CSS)
+   Paleta entre los marcadores AURORA-THEME.
+   ═══════════════════════════════════════════════════════════ */
+
+/* AURORA-THEME-BEGIN */
+@define-color bg rgba(10, 14, 26, 0.94);
+@define-color bg_alt #141B2E;
+@define-color text #C8D3F5;
+@define-color muted #6B7899;
+@define-color accent1 #7DF9FF;
+@define-color accent2 #B388FF;
+@define-color accent3 #FF7EB6;
+@define-color border rgba(125, 249, 255, 0.18);
+@define-color border_soft rgba(125, 249, 255, 0.10);
+@define-color accent_soft rgba(125, 249, 255, 0.12);
+@define-color hover rgba(255, 126, 182, 0.16);
+@define-color ink #05070F;
+/* AURORA-THEME-END */
+
+* {
+    font-family: "Inter", "Noto Sans", sans-serif;
+    font-size: 13px;
+}
+
+.control-center {
+    background: @bg;
+    border: 1px solid @border;
+    border-radius: 16px;
+    color: @text;
+    padding: 8px;
+}
+
+.control-center .notification-row .notification-background {
+    background: @bg_alt;
+    border: 1px solid @border_soft;
+    border-radius: 12px;
+    margin: 6px 0;
+    padding: 2px;
+}
+
+.notification-row .notification-background .notification {
+    background: transparent;
+    padding: 10px;
+}
+
+.notification-content {
+    color: @text;
+}
+
+.summary {
+    color: @text;
+    font-weight: bold;
+}
+
+.body {
+    color: @muted;
+}
+
+.time {
+    color: @muted;
+}
+
+.close-button {
+    background: transparent;
+    color: @muted;
+    border-radius: 50%;
+}
+
+.close-button:hover {
+    background: @hover;
+    color: @accent3;
+}
+
+.widget-title {
+    color: @accent1;
+    font-size: 15px;
+    font-weight: bold;
+    margin: 8px 6px;
+}
+
+.widget-title button {
+    background: @accent_soft;
+    color: @accent1;
+    border-radius: 10px;
+    padding: 4px 10px;
+}
+
+.widget-dnd {
+    color: @text;
+    margin: 6px;
+}
+
+.widget-dnd switch {
+    background: @bg_alt;
+    border-radius: 12px;
+}
+
+.widget-dnd switch:checked {
+    background-image: linear-gradient(135deg, @accent1, @accent2);
+}
+
+.widget-dnd label {
+    color: @muted;
+}
+
+.notification.low {
+    border-left: 3px solid @accent1;
+}
+
+.notification.normal {
+    border-left: 3px solid @accent2;
+}
+
+.notification.critical {
+    border-left: 3px solid @accent3;
+}
+
+notificationwindow,
+.blank-window {
+    background: transparent;
+}

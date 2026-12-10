@@ -1,0 +1,66 @@
+# ════════════════════════════════════════════════════════════
+#  Aurora Linux · tema Plymouth
+#  Fondo polar + logo orbital + progreso de puntos animados
+# ════════════════════════════════════════════════════════════
+
+screen_width = Window.GetWidth();
+screen_height = Window.GetHeight();
+
+# ── Fondo ───────────────────────────────────────────────────
+background = Image("background.png");
+background_sprite = Sprite(background);
+background_sprite.SetX(screen_width / 2 - background.GetWidth() / 2);
+background_sprite.SetY(screen_height / 2 - background.GetHeight() / 2);
+background_sprite.SetZ(-100);
+
+# ── Logo ────────────────────────────────────────────────────
+logo = Image("logo.png");
+logo_sprite = Sprite(logo);
+logo_sprite.SetX(screen_width / 2 - logo.GetWidth() / 2);
+logo_sprite.SetY(screen_height * 0.40 - logo.GetHeight() / 2);
+logo_sprite.SetZ(10);
+
+# ── Puntos de progreso ──────────────────────────────────────
+dot_image = Image("dot.png");
+dot_count = 24;
+dot_spacing = 24;
+dot_y = screen_height * 0.70;
+dot_start = screen_width / 2 - (dot_count * dot_spacing) / 2;
+
+dots = [];
+for (i = 0; i < dot_count; i++) {
+    dot = Sprite(dot_image);
+    dot.SetX(dot_start + i * dot_spacing);
+    dot.SetY(dot_y);
+    dot.SetOpacity(0.14);
+    dot.SetZ(20);
+    dots[i] = dot;
+}
+
+# ── Animación ───────────────────────────────────────────────
+t = 0.0;
+boot_progress = 0.0;
+
+# Plymouth entrega el progreso real del arranque (0.0 – 1.0).
+Plymouth.SetBootProgressFunction(function (progress, time) {
+    if (progress >= 0)
+        boot_progress = progress;
+});
+
+Plymouth.SetRefreshFunction(function () {
+    t = t + 0.05;
+
+    # Pulso suave del logo
+    logo_sprite.SetOpacity(0.88 + 0.12 * Math.Sin(t * 1.4));
+
+    # Puntos encendidos según el progreso real
+    lit = boot_progress * dot_count;
+
+    for (i = 0; i < dot_count; i++) {
+        if (i < lit) {
+            dots[i].SetOpacity(0.82 + 0.18 * Math.Sin(t * 3.0 - i * 0.45));
+        } else {
+            dots[i].SetOpacity(0.10 + 0.08 * Math.Sin(t * 1.5 - i * 0.25));
+        }
+    }
+});

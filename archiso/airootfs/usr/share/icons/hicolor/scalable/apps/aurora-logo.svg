@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Aurora Linux">
+  <defs>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7DF9FF"/>
+      <stop offset="1" stop-color="#7CFFB2"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B388FF"/>
+      <stop offset="1" stop-color="#7DF9FF"/>
+    </linearGradient>
+    <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF7EB6"/>
+      <stop offset="1" stop-color="#B388FF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="60%">
+      <stop offset="0" stop-color="#7DF9FF" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#05070F" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="120" fill="#05070F"/>
+  <rect width="512" height="512" rx="120" fill="url(#glow)"/>
+
+  <g fill="none" stroke-linecap="round">
+    <path d="M96 300 C 150 200, 230 200, 300 280 S 400 350, 416 300"
+          stroke="url(#cyan)" stroke-width="26" opacity="0.95"/>
+    <path d="M96 340 C 160 250, 240 250, 306 320 S 396 380, 416 340"
+          stroke="url(#violet)" stroke-width="18" opacity="0.9"/>
+    <path d="M120 380 C 180 310, 250 310, 310 360 S 380 400, 400 380"
+          stroke="url(#pink)" stroke-width="10" opacity="0.85"/>
+  </g>
+
+  <g fill="#EAF0FF">
+    <circle cx="140" cy="150" r="4" opacity="0.9"/>
+    <circle cx="210" cy="118" r="2.5" opacity="0.7"/>
+    <circle cx="330" cy="140" r="3" opacity="0.8"/>
+    <circle cx="386" cy="200" r="2" opacity="0.6"/>
+    <circle cx="118" cy="220" r="2" opacity="0.5"/>
+  </g>
+</svg>

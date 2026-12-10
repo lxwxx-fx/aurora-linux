@@ -1,0 +1,9 @@
+# greetd — inicio de sesión automático en la ISO live.
+# En un sistema instalado, install.sh reemplaza este archivo por
+# un config con tuigreet.
+[terminal]
+vt = 2
+
+[default_session]
+command = "Hyprland"
+user = "aurora"
