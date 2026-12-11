@@ -130,7 +130,7 @@ Waybar/Hyprland en caliente. Guía completa en [`docs/THEMES.md`](docs/THEMES.md
 Tras instalar, el escritorio se aplica con:
 
 ```bash
-sudo ./install.sh --user tuusuario
+sudo ./install.sh --user Rxggxr
 ```
 
 (o desde el bundle incluido en la ISO: `/usr/share/aurora/install/install.sh`).

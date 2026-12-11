@@ -128,7 +128,7 @@ sudo ./build.sh
 ```toml
 [default_session]
 command = "start-hyprland"
-user = "tuusuario"
+user = "Rxggxr"
 ```
 
 ## 8. Añadir una sesión/instalador propio
