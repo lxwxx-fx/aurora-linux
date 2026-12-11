@@ -7,7 +7,7 @@ set -euo pipefail
 
 echo "[aurora] Configurando locale…"
 sed -i 's/^#\s*\(en_US\.UTF-8 UTF-8\)/\1/' /etc/locale.gen
-sed -i 's/^#\s*\(es_ES\.UTF-8 UTF-8\)/\1/' /etc/locale.gen
+sed -i 's/^#\s*\(es_PE\.UTF-8 UTF-8\)/\1/' /etc/locale.gen
 locale-gen
 
 echo "[aurora] Creando usuario live…"
@@ -35,6 +35,9 @@ systemctl enable systemd-timesyncd.service
 systemctl --global enable pipewire.service pipewire-pulse.service wireplumber.service
 
 systemctl set-default graphical.target
+
+# Evita el "Initial Setup" de systemd en la ISO live.
+systemctl mask systemd-firstboot.service
 
 # greetd ocupa la VT 2: evitamos que getty luche por ella.
 systemctl mask getty@tty2.service

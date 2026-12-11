@@ -2,6 +2,8 @@
 # Aurora Linux — prueba la ISO en QEMU
 # Uso: ./scripts/run-qemu.sh           (UEFI)
 #      ./scripts/run-qemu.sh --bios    (BIOS)
+#      AURORA_QEMU_DISPLAY=sdl,gl=on ./scripts/run-qemu.sh
+#      AURORA_QEMU_SAFE=1 ./scripts/run-qemu.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -38,16 +40,14 @@ find_firmware() {
 
 ARGS=(
     -m 4096
-    -smp 4
+    -smp 2
     -drive "file=$ISO,media=cdrom,readonly=on"
     -boot d
     -netdev "user,id=net0"
     -device "virtio-net,netdev=net0"
 )
 
-if [[ "$BIOS" -eq 1 ]]; then
-    ARGS+=(-vga virtio)
-else
+if [[ "$BIOS" -eq 0 ]]; then
     CODE="$(find_firmware 'OVMF_CODE*.fd')"
     VARS_TEMPLATE="$(find_firmware 'OVMF_VARS*.fd')"
     if [[ -z "$CODE" || -z "$VARS_TEMPLATE" ]]; then
@@ -74,8 +74,13 @@ else
 fi
 
 # GL es necesario para que Hyprland arranque con aceleración.
-# Si falla el backend GTK: AURORA_QEMU_DISPLAY=sdl,gl=on ./scripts/run-qemu.sh
-ARGS+=(-device virtio-vga-gl -display "${AURORA_QEMU_DISPLAY:-gtk,gl=on}")
+# Backend alternativo: AURORA_QEMU_DISPLAY=sdl,gl=on ./scripts/run-qemu.sh
+# Respaldo sin aceleración: AURORA_QEMU_SAFE=1 ./scripts/run-qemu.sh
+if [[ "${AURORA_QEMU_SAFE:-0}" == "1" ]]; then
+    ARGS+=(-vga std)
+else
+    ARGS+=(-device virtio-vga-gl -display "${AURORA_QEMU_DISPLAY:-gtk,gl=on}")
+fi
 
 echo "▸ Arrancando $ISO…"
 qemu-system-x86_64 "${ARGS[@]}"

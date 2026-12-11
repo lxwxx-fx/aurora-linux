@@ -15,6 +15,9 @@ for f in \
     archiso/grub/grub.cfg \
     archiso/syslinux/syslinux.cfg \
     archiso/airootfs/root/customize_airootfs.sh \
+    archiso/airootfs/etc/hostname \
+    archiso/airootfs/etc/locale.conf \
+    archiso/airootfs/etc/vconsole.conf \
     archiso/airootfs/etc/greetd/config.toml \
     archiso/airootfs/etc/skel/.config/hypr/hyprland.lua \
     archiso/airootfs/etc/skel/.config/hypr/theme.lua \
@@ -30,6 +33,29 @@ for f in \
     install.sh build.sh; do
     [[ -f "$f" ]] && ok "$f" || bad "falta $f"
 done
+
+echo "▸ Configuración regional de la ISO live"
+ETC="archiso/airootfs/etc"
+if [[ -L "$ETC/localtime" && "$(readlink "$ETC/localtime")" == "/usr/share/zoneinfo/America/Lima" ]]; then
+    ok "localtime -> America/Lima"
+else
+    bad "etc/localtime no apunta a /usr/share/zoneinfo/America/Lima"
+fi
+grep -qx 'LANG=es_PE.UTF-8' "$ETC/locale.conf" \
+    && ok "LANG=es_PE.UTF-8" \
+    || bad "locale.conf no define LANG=es_PE.UTF-8"
+grep -qx 'KEYMAP=la-latin1' "$ETC/vconsole.conf" \
+    && ok "KEYMAP=la-latin1" \
+    || bad "vconsole.conf no define KEYMAP=la-latin1"
+grep -qx 'aurora' "$ETC/hostname" \
+    && ok "hostname aurora" \
+    || bad "hostname distinto de aurora"
+grep -Fq 'es_PE\.UTF-8 UTF-8' archiso/airootfs/root/customize_airootfs.sh \
+    && ok "customize habilita es_PE en locale.gen" \
+    || bad "customize no habilita es_PE en locale.gen"
+grep -q 'systemctl mask systemd-firstboot.service' archiso/airootfs/root/customize_airootfs.sh \
+    && ok "systemd-firstboot enmascarado" \
+    || bad "customize no enmascara systemd-firstboot"
 
 echo "▸ Configuración de Hyprland en Lua"
 HYPR_CFG="archiso/airootfs/etc/skel/.config/hypr/hyprland.lua"
@@ -75,6 +101,24 @@ echo "▸ Etiqueta de la ISO coherente"
 LABEL="$(sed -n 's/^iso_label="\(.*\)"/\1/p' archiso/profiledef.sh)"
 grep -q "archisolabel=$LABEL" archiso/grub/grub.cfg && ok "grub: $LABEL" || bad "grub no usa $LABEL"
 grep -q "archisolabel=$LABEL" archiso/syslinux/syslinux.cfg && ok "syslinux: $LABEL" || bad "syslinux no usa $LABEL"
+
+echo "▸ Opciones de QEMU"
+QEMU="scripts/run-qemu.sh"
+grep -qE '^[[:space:]]*-smp[[:space:]]+2([[:space:]]|$)' "$QEMU" \
+    && ok "QEMU usa -smp 2" \
+    || bad "run-qemu no usa -smp 2"
+grep -q 'AURORA_QEMU_DISPLAY' "$QEMU" \
+    && ok "run-qemu soporta AURORA_QEMU_DISPLAY" \
+    || bad "run-qemu no soporta AURORA_QEMU_DISPLAY"
+grep -q 'AURORA_QEMU_SAFE' "$QEMU" \
+    && ok "run-qemu soporta AURORA_QEMU_SAFE" \
+    || bad "run-qemu no soporta AURORA_QEMU_SAFE"
+grep -q -- '-device virtio-vga-gl' "$QEMU" \
+    && ok "run-qemu usa virtio-vga-gl" \
+    || bad "run-qemu no usa virtio-vga-gl"
+grep -qE -- '-vga[[:space:]]+std' "$QEMU" \
+    && ok "run-qemu tiene respaldo -vga std" \
+    || bad "run-qemu no tiene respaldo -vga std"
 
 echo "▸ Initramfs y arranque"
 PKGLIST="archiso/packages.x86_64"
