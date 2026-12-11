@@ -46,6 +46,7 @@ sof-firmware
 
 # Escritorio (Hyprland)
 hyprland
+hyprpolkitagent
 xorg-xwayland
 xdg-desktop-portal
 xdg-desktop-portal-hyprland

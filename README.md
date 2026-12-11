@@ -120,7 +120,7 @@ Waybar/Hyprland en caliente. Guía completa en [`docs/THEMES.md`](docs/THEMES.md
 
 ## 🎨 Personalizar
 
-* **Colores y animaciones:** `.../.config/hypr/hyprland.conf` + `hypr/theme.conf`
+* **Colores y animaciones:** `.../.config/hypr/hyprland.lua` + `hypr/theme.lua`
 * **Temas:** `aurora-theme` y [`docs/THEMES.md`](docs/THEMES.md)
 * **Barra:** `.../.config/waybar/style.css` y `config.jsonc`
 * **Fondos:** `branding/wallpaper/` + `branding/generate.ps1`

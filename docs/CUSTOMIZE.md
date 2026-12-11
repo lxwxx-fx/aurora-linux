@@ -5,7 +5,7 @@
 | Quiero cambiar… | Archivo |
 |---|---|
 | Tema completo (paleta) | `aurora-theme` — ver [`THEMES.md`](THEMES.md) |
-| Colores/animaciones | `archiso/airootfs/etc/skel/.config/hypr/hyprland.conf` + `hypr/theme.conf` |
+| Colores/animaciones | `archiso/airootfs/etc/skel/.config/hypr/hyprland.lua` + `hypr/theme.lua` |
 | Barra | `.config/waybar/{config.jsonc,style.css}` |
 | Lanzador | `.config/rofi/{config.rasi,aurora.rasi}` |
 | Terminal | `.config/kitty/kitty.conf` |
@@ -23,16 +23,19 @@ Los dotfiles viven en `archiso/airootfs/etc/skel/`, así que cualquier usuario n
 
 Edita el bloque `general`, `decoration` y `animations`:
 
-```ini
-general {
-    col.active_border = rgba(7DF9FFee) rgba(B388FFee) 45deg
-    gaps_out = 12
-}
+```lua
+hl.config({
+    general = {
+        col = {
+            active_border = { colors = { "rgba(7DF9FFee)", "rgba(B388FFee)" }, angle = 45 },
+        },
+        gaps_out = 12,
+    },
+    animations = { enabled = true },
+})
 
-animations {
-    bezier = wind, 0.05, 0.9, 0.1, 1.05
-    animation = workspaces, 1, 7, wind, slide
-}
+hl.curve("wind", { type = "bezier", points = { {0.05, 0.9}, {0.1, 1.05} } })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 7, bezier = "wind", style = "slide" })
 ```
 
 Recarga con `Súper + Mayús + R`. Para probar sin reiniciar sesión:
@@ -45,7 +48,7 @@ El modo recomendado es cambiar de tema con `aurora-theme` (o `Súper + T`), que
 reescribe la paleta en todos los componentes de golpe. Para editarla a mano,
 toca estos archivos:
 
-* `hypr/theme.conf` (`$accent1`, `$accent2`, `$accent3`, `$shadow`)
+* `hypr/theme.lua` (tabla con `accent1`, `accent2`, `accent3`, `inactive`, `shadow`)
 * `waybar/style.css` (bloque entre `AURORA-THEME-BEGIN/END`)
 * `rofi/aurora.rasi` (bloque `*`)
 * `kitty/theme.conf` (`color0`…`color15`)
@@ -80,11 +83,11 @@ awww img /usr/share/backgrounds/aurora/aurora-02.png --transition-type wipe
 
 ## 4. Atajos
 
-En `hyprland.conf`:
+En `hyprland.lua`:
 
-```ini
-bind = $mainMod, T, exec, kitty -e btop
-bindm = $mainMod, mouse:272, movewindow
+```lua
+hl.bind("SUPER + T", hl.dsp.exec_cmd("kitty -e btop"))
+hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
 ```
 
 Actualiza también `~/.config/hypr/scripts/keybinds.sh` para que la tarjeta (`Súper + A`) siga siendo útil.
@@ -113,18 +116,18 @@ sudo ./build.sh
 ## 6. Teclado y locale
 
 * Live: `es_ES.UTF-8`, teclado `latam`.
-* Cambiar teclado en `hyprland.conf` (`input.kb_layout`) y `etc/vconsole.conf` (`KEYMAP`).
+* Cambiar teclado en `hyprland.lua` (`input.kb_layout`) y `etc/vconsole.conf` (`KEYMAP`).
 * Cambiar idioma en `etc/locale.conf`; recuerda descomentar el locale en `customize_airootfs.sh`.
 
 ## 7. Login
 
 * **Live:** autologin a Hyprland (`etc/greetd/config.toml`).
-* **Instalado:** `install.sh` escribe greetd + `tuigreet --cmd Hyprland`.
+* **Instalado:** `install.sh` escribe greetd + `tuigreet --cmd start-hyprland`.
 * Para volver a autologin en una instalación, edita `/etc/greetd/config.toml`:
 
 ```toml
 [default_session]
-command = "Hyprland"
+command = "start-hyprland"
 user = "tuusuario"
 ```
 

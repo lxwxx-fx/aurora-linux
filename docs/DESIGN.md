@@ -59,7 +59,7 @@ Duraciones:
 * Espacios de trabajo: **~450 ms** con deslizamiento.
 * Fondo de pantalla: **1.2 s** (`grow` desde la esquina inferior derecha).
 
-> Todo se define en `~/.config/hypr/hyprland.conf`, bloque `animations`.
+> Todo se define en `~/.config/hypr/hyprland.lua`, bloque `animations`.
 
 ## Componentes
 

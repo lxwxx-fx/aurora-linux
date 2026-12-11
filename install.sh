@@ -293,7 +293,7 @@ cat > /etc/greetd/config.toml <<'EOF'
 vt = 2
 
 [default_session]
-command = "tuigreet --time --remember --remember-user-session --asterisks --greeting 'Aurora Linux · Borealis' --cmd Hyprland"
+command = "tuigreet --time --remember --remember-user-session --asterisks --greeting 'Aurora Linux · Borealis' --cmd start-hyprland"
 user = "greeter"
 EOF
 if ! id greeter >/dev/null 2>&1; then
@@ -318,4 +318,4 @@ echo "✓ Aurora Linux aplicado a '$TARGET_USER'."
 echo "  · Reinicia y entra por greetd (tuigreet) para iniciar Hyprland."
 echo "  · Atajos: Súper + A (ayuda) · Súper + T (cambiar tema) · Súper + W (fondo)."
 echo "  · Backups: $BACKUP"
-echo "  · Teclado: edita kb_layout en ~/.config/hypr/hyprland.conf (latam por defecto)."
+echo "  · Teclado: edita kb_layout en ~/.config/hypr/hyprland.lua (latam por defecto)."

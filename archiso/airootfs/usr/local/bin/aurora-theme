@@ -89,15 +89,17 @@ current_theme() {
 }
 
 apply_hypr() {
-    local file="$CONFIG/hypr/theme.conf"
+    local file="$CONFIG/hypr/theme.lua"
     [[ -d "$CONFIG/hypr" ]] || return 0
     {
-        echo "# Aurora Linux — tema $NAME (generado por aurora-theme)"
-        printf '$accent1 = rgba(%see)\n' "${ACCENT1#\#}"
-        printf '$accent2 = rgba(%see)\n' "${ACCENT2#\#}"
-        printf '$accent3 = rgba(%see)\n' "${ACCENT3#\#}"
-        printf '$inactive = rgba(%saa)\n' "${OVERLAY#\#}"
-        printf '$shadow = rgba(%scc)\n' "${BG#\#}"
+        echo "-- Aurora Linux — tema $NAME (generado por aurora-theme)"
+        echo "return {"
+        printf '    accent1  = "rgba(%see)",\n' "${ACCENT1#\#}"
+        printf '    accent2  = "rgba(%see)",\n' "${ACCENT2#\#}"
+        printf '    accent3  = "rgba(%see)",\n' "${ACCENT3#\#}"
+        printf '    inactive = "rgba(%saa)",\n' "${OVERLAY#\#}"
+        printf '    shadow   = "rgba(%scc)",\n' "${BG#\#}"
+        echo "}"
     } > "$file"
     if command -v hyprctl >/dev/null 2>&1; then
         hyprctl reload >/dev/null 2>&1 || true

@@ -15,7 +15,9 @@ for f in \
     archiso/grub/grub.cfg \
     archiso/syslinux/syslinux.cfg \
     archiso/airootfs/root/customize_airootfs.sh \
-    archiso/airootfs/etc/skel/.config/hypr/hyprland.conf \
+    archiso/airootfs/etc/greetd/config.toml \
+    archiso/airootfs/etc/skel/.config/hypr/hyprland.lua \
+    archiso/airootfs/etc/skel/.config/hypr/theme.lua \
     archiso/airootfs/etc/skel/.config/waybar/config.jsonc \
     archiso/airootfs/etc/skel/.config/waybar/style.css \
     archiso/airootfs/usr/share/backgrounds/aurora/aurora-01.png \
@@ -27,6 +29,46 @@ for f in \
     archiso/airootfs/usr/share/plymouth/themes/aurora/aurora.script \
     install.sh build.sh; do
     [[ -f "$f" ]] && ok "$f" || bad "falta $f"
+done
+
+echo "▸ Configuración de Hyprland en Lua"
+HYPR_CFG="archiso/airootfs/etc/skel/.config/hypr/hyprland.lua"
+THEME_CFG="archiso/airootfs/etc/skel/.config/hypr/theme.lua"
+grep -q 'require("theme")' "$HYPR_CFG" && ok "hyprland.lua carga el módulo de tema" || bad "hyprland.lua no carga theme.lua"
+grep -q 'hl\.config' "$HYPR_CFG" && ok "hyprland.lua usa hl.config" || bad "hyprland.lua no usa hl.config"
+grep -q '^return {' "$THEME_CFG" && ok "theme.lua devuelve la paleta" || bad "theme.lua no devuelve una tabla"
+if [[ -e archiso/airootfs/etc/skel/.config/hypr/hyprland.conf ]]; then
+    bad "queda hyprland.conf (Hyprland 0.57 ya no lo lee)"
+else
+    ok "sin hyprland.conf legacy"
+fi
+if [[ -e archiso/airootfs/etc/skel/.config/hypr/theme.conf ]]; then
+    bad "queda theme.conf legacy (migra a theme.lua)"
+else
+    ok "sin theme.conf legacy"
+fi
+grep -q 'hypr/theme\.lua' archiso/airootfs/usr/local/bin/aurora-theme \
+    && ok "aurora-theme escribe theme.lua" || bad "aurora-theme no escribe hypr/theme.lua"
+if grep -q 'hypr/theme\.conf' archiso/airootfs/usr/local/bin/aurora-theme; then
+    bad "aurora-theme todavía referencia theme.conf"
+else
+    ok "aurora-theme sin referencias a theme.conf"
+fi
+
+echo "▸ Lanzamiento y paquetes del escritorio"
+if grep -q '^command = "start-hyprland"' archiso/airootfs/etc/greetd/config.toml; then
+    ok "greetd usa start-hyprland"
+else
+    bad "greetd no usa start-hyprland en command"
+fi
+if grep -q '^command = "Hyprland"' archiso/airootfs/etc/greetd/config.toml; then
+    bad "greetd arranca Hyprland directamente (sin start-hyprland)"
+else
+    ok "greetd no arranca Hyprland directamente"
+fi
+PKGLIST="archiso/packages.x86_64"
+for p in hyprpolkitagent xdg-desktop-portal-hyprland swaync; do
+    grep -qx "$p" "$PKGLIST" && ok "paquete $p" || bad "falta el paquete $p en packages.x86_64"
 done
 
 echo "▸ Etiqueta de la ISO coherente"

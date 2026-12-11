@@ -37,7 +37,7 @@ Cada tema también elige su wallpaper (`aurora-01/02/03.png`).
 
 | Archivo | Método |
 |---|---|
-| `~/.config/hypr/theme.conf` | se reescribe completo (`$accent1`, `$accent2`, `$inactive`, `$shadow`) |
+| `~/.config/hypr/theme.lua` | se reescribe completo (tabla con `accent1`, `accent2`, `inactive`, `shadow`) |
 | `~/.config/kitty/theme.conf` | se reescribe completo (colores ANSI) |
 | `~/.config/waybar/style.css` | bloque entre `AURORA-THEME-BEGIN` y `AURORA-THEME-END` |
 | `~/.config/swaync/style.css` | bloque entre marcadores |
@@ -87,7 +87,7 @@ Si un comando no existe (por ejemplo al probar fuera de la sesión), se ignora.
 
 Todo el estilo vive en los dotfiles de `archiso/airootfs/etc/skel/`:
 
-* `hypr/theme.conf` — variables de Hyprland.
+* `hypr/theme.lua` — paleta de Hyprland (tabla Lua).
 * `kitty/theme.conf` — colores de la terminal.
 * `waybar/style.css` y `swaync/style.css` — bloques de color.
 * `rofi/aurora.rasi` — variables de Rofi.

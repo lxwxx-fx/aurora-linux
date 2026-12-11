@@ -39,6 +39,11 @@ fi
 VOLUME="$PWD:/profile"
 [[ "$ENGINE" == "podman" ]] && VOLUME="$PWD:/profile:z"
 
+PACMAN_CACHE="$HOME/.cache/aurora-pacman"
+mkdir -p "$PACMAN_CACHE"
+CACHE_VOLUME="$PACMAN_CACHE:/var/cache/pacman/pkg"
+[[ "$ENGINE" == "podman" ]] && CACHE_VOLUME="$CACHE_VOLUME:z"
+
 if ! "${PREFIX[@]}" "$ENGINE" info >/dev/null 2>&1; then
     echo "✗ $ENGINE no responde." >&2
     echo "  Kali/Debian: sudo systemctl enable --now docker" >&2
@@ -54,19 +59,45 @@ echo
     -e HOST_UID="$(id -u)" \
     -e HOST_GID="$(id -g)" \
     -v "$VOLUME" \
+    -v "$CACHE_VOLUME" \
     -w /profile \
     "$IMAGE" bash -lc '
         set -euo pipefail
 
-        # La imagen oficial ya trae el llavero: solo hay que actualizarlo.
+        # Refrescar el llavero dentro del contenedor antes de mkarchiso.
+        pacman-key --init
+        pacman-key --populate archlinux
+        pacman -Sy --noconfirm archlinux-keyring
         pacman -Syu --noconfirm --needed archlinux-keyring
 
         # OJO: grub es "optdepends" de archiso. Sin él, mkarchiso no puede
         # generar el arranque UEFI y el build falla.
         pacman -S --noconfirm --needed archiso grub
 
-        # build.sh incluye el bundle post-instalación en la ISO.
-        ./build.sh
+        # build.sh incluye el bundle post-instalación en la ISO. Reintenta
+        # hasta 3 veces limpiando work/ y el paquete corrupto de la caché.
+        for attempt in 1 2 3; do
+            if ./build.sh 2>&1 | tee /tmp/mkarchiso.log; then
+                break
+            fi
+            if (( attempt == 3 )); then
+                echo "✗ mkarchiso falló tras 3 intentos." >&2
+                exit 1
+            fi
+            echo "▸ Intento $attempt falló; limpiando work/ y paquete corrupto…"
+            rm -rf work
+            bad=()
+            mapfile -t bad < <(grep -oP "File \K\S+(?= is corrupted)" /tmp/mkarchiso.log || true)
+            if (( ${#bad[@]} > 0 )); then
+                for pkg in "${bad[@]}"; do
+                    echo "  · Eliminando paquete corrupto: ${pkg##*/}"
+                    rm -f "$pkg" "$pkg.sig"
+                done
+            else
+                pacman -Scc --noconfirm
+            fi
+            sleep 5
+        done
 
         # El contenedor escribe como root: devolvemos los archivos al usuario.
         chown -R "${HOST_UID:-0}:${HOST_GID:-0}" out work 2>/dev/null || true

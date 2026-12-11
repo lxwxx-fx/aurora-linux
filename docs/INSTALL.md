@@ -98,12 +98,14 @@ en `~/.config/aurora/theme`. Detalles en [`THEMES.md`](THEMES.md).
 
 ### Teclado
 
-El layout por defecto es `latam`. Cámbialo en `~/.config/hypr/hyprland.conf`:
+El layout por defecto es `latam`. Cámbialo en `~/.config/hypr/hyprland.lua`:
 
-```ini
-input {
-    kb_layout = es   # latam | es | us ...
-}
+```lua
+hl.config({
+    input = {
+        kb_layout = "es",   -- latam | es | us ...
+    },
+})
 ```
 
 Y en consola:
@@ -120,13 +122,13 @@ Hyprland funciona mejor con el driver abierto en GPUs Turing+:
 sudo pacman -S nvidia-open-dkms nvidia-utils
 ```
 
-Añade a `~/.config/hypr/hyprland.conf`:
+Añade a `~/.config/hypr/hyprland.lua`:
 
-```ini
-env = LIBVA_DRIVER_NAME,nvidia
-env = GBM_BACKEND,nvidia-drm
-env = __GLX_VENDOR_LIBRARY_NAME,nvidia
-env = NVD_BACKEND,direct
+```lua
+hl.env("LIBVA_DRIVER_NAME", "nvidia")
+hl.env("GBM_BACKEND", "nvidia-drm")
+hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+hl.env("NVD_BACKEND", "direct")
 ```
 
 Reinicia. En GPUs antiguas usa `nvidia-dkms` y consulta la wiki de Hyprland.

@@ -18,7 +18,7 @@ alias ll='ls -lah --group-directories-first'
 alias la='ls -A --color=auto'
 alias grep='grep --color=auto'
 alias ff='fastfetch'
-alias hypr='nano ~/.config/hypr/hyprland.conf'
+alias hypr='nano ~/.config/hypr/hyprland.lua'
 alias waybar-restart='pkill waybar; waybar >/dev/null 2>&1 &'
 alias update='sudo pacman -Syu'
 

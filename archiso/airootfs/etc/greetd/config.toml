@@ -5,5 +5,5 @@
 vt = 2
 
 [default_session]
-command = "Hyprland"
+command = "start-hyprland"
 user = "aurora"
