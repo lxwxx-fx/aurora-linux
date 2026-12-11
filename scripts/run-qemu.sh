@@ -24,18 +24,31 @@ if ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
 fi
 
 # Busca el firmware UEFI en las rutas de Arch y de Debian/Kali.
-find_firmware() {
-    local pattern="$1" dir hit
+find_firmware_all() {
+    local pattern="$1" dir
     for dir in /usr/share/edk2 /usr/share/edk2-ovmf /usr/share/OVMF \
         /usr/share/ovmf /usr/share/qemu; do
         [[ -d "$dir" ]] || continue
-        hit="$(find "$dir" -iname "$pattern" -print -quit 2>/dev/null || true)"
-        if [[ -n "$hit" ]]; then
-            printf '%s\n' "$hit"
-            return 0
-        fi
+        find "$dir" -iname "$pattern" \
+            ! -iname '*snakeoil*' ! -iname '*.ms.*' -print 2>/dev/null || true
     done
-    return 0
+}
+
+# Busca una pareja CODE/VARS de la misma variante.
+# Orden: 4M exacto, legacy exacto y, por último, cualquier otra variante.
+find_ovmf_pair() {
+    local code_pattern code vars
+    for code_pattern in 'OVMF_CODE_4M.fd' 'OVMF_CODE.fd' 'OVMF_CODE*.fd'; do
+        while IFS= read -r code; do
+            [[ -n "$code" ]] || continue
+            vars="${code//CODE/VARS}"
+            if [[ -f "$vars" ]]; then
+                OVMF_PAIR=("$code" "$vars")
+                return 0
+            fi
+        done < <(find_firmware_all "$code_pattern")
+    done
+    return 1
 }
 
 ARGS=(
@@ -48,14 +61,14 @@ ARGS=(
 )
 
 if [[ "$BIOS" -eq 0 ]]; then
-    CODE="$(find_firmware 'OVMF_CODE*.fd')"
-    VARS_TEMPLATE="$(find_firmware 'OVMF_VARS*.fd')"
-    if [[ -z "$CODE" || -z "$VARS_TEMPLATE" ]]; then
+    if ! find_ovmf_pair; then
         echo "✗ Falta el firmware UEFI (OVMF)." >&2
         echo "  Arch:         sudo pacman -S edk2-ovmf" >&2
         echo "  Kali/Debian:  sudo apt install -y ovmf" >&2
         exit 1
     fi
+    CODE="${OVMF_PAIR[0]}"
+    VARS_TEMPLATE="${OVMF_PAIR[1]}"
     VARS="$(mktemp --suffix=-OVMF_VARS.fd)"
     cp "$VARS_TEMPLATE" "$VARS"
     trap 'rm -f "$VARS"' EXIT
